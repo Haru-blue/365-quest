@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#111827"><link rel="manifest" href="manifest.json">
+<title>365 QUEST — 習慣化RPG</title>
+<style>
+:root{--bg:#101827;--panel:#19263b;--panel2:#0c1524;--line:#52627c;--gold:#ffd76a;--cream:#f4e8c7;--muted:#aab6c8;--green:#8ee3a1;--red:#ff8585;--blue:#8dbbff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:#080e18;color:var(--cream);font-family:ui-monospace,"Courier New",monospace;overscroll-behavior:none}
+body{display:flex;justify-content:center;min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{width:min(100vw,760px);min-height:100dvh;background:var(--bg);display:flex;flex-direction:column;border-left:1px solid #34445e;border-right:1px solid #34445e}
+header{padding:12px 14px;background:#0d1523;border-bottom:2px solid #34445e;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-size:18px;font-weight:900;letter-spacing:2px;color:var(--gold)}.sub{font-size:9px;color:var(--muted);margin-top:3px}
+button,input{font:inherit}button{color:var(--cream);background:#263650;border:2px solid #62728a;border-radius:5px;padding:9px 11px;box-shadow:0 3px 0 #0a101a;cursor:pointer;touch-action:manipulation}button:active{transform:translateY(2px);box-shadow:0 1px 0 #0a101a}button:disabled{opacity:.45;cursor:default}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;background:#141f31;border-bottom:1px solid #35435a}
+.stat{background:#0d1727;border:1px solid #34445e;border-radius:4px;padding:7px 5px;text-align:center;font-size:10px;color:var(--muted)}.stat b{display:block;color:var(--gold);font-size:16px;margin-top:3px}
+main{padding:12px;display:flex;flex-direction:column;gap:11px;flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:12px;box-shadow:0 4px 0 #080e18}
+.section-title{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--gold);font-weight:bold;margin-bottom:9px}
+#heroarea{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center}
+#sprite{width:112px;height:112px;background:#253653;border:2px solid #687b97;border-radius:5px;image-rendering:pixelated}
+#stageTitle{font-size:15px;font-weight:bold;color:var(--gold);margin-bottom:5px}
+.muted{color:var(--muted);font-size:10px;line-height:1.6}
+.progress{height:10px;background:#0b1422;border:1px solid #66758b;margin-top:7px;border-radius:2px;overflow:hidden}.progress i{display:block;height:100%;background:var(--green);width:0;transition:width .2s}
+#enemyName{font-size:13px;color:#fff;margin:3px 0}
+#enemyDesc{font-size:10px;color:var(--muted);line-height:1.5}
+#tasklist{display:flex;flex-direction:column;gap:7px}
+.task{display:flex;align-items:center;gap:9px;padding:9px;background:#0d1727;border:1px solid #394b66;border-radius:4px;font-size:12px}
+.task input{width:19px;height:19px;accent-color:#79d99b;flex:none}
+.task.done span{text-decoration:line-through;color:#8292a8}
+.task .remove{margin-left:auto;padding:4px 7px;font-size:10px;box-shadow:none}
+.addrow{display:flex;gap:6px;margin-top:9px}.addrow input{min-width:0;flex:1;background:#0b1422;color:var(--cream);border:1px solid #60718b;border-radius:4px;padding:10px;font-size:12px}
+#battle{display:flex;align-items:center;gap:10px;background:#101b2d;border:1px solid #465a76;padding:9px;border-radius:5px}
+#enemySprite{width:62px;height:62px;image-rendering:pixelated;background:#263650;border:1px solid #71809a}
+#battleInfo{flex:1}.tag{display:inline-block;font-size:9px;color:#151d2b;background:var(--gold);padding:3px 5px;border-radius:2px;margin-bottom:4px}
+#actions{display:flex;gap:7px;flex-wrap:wrap}#actions button{flex:1;font-size:11px}
+#notice{font-size:11px;line-height:1.6;color:#dce7f5;min-height:18px}
+footer{padding:9px 12px 13px;background:#0c1421;border-top:1px solid #35435a;color:var(--muted);font-size:9px;text-align:center}
+#toast{position:fixed;left:50%;top:15px;transform:translateX(-50%);background:#101827;border:1px solid var(--gold);padding:9px 14px;border-radius:4px;font-size:11px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none}
+#modal{position:fixed;inset:0;background:#050a12dd;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.dialog{width:min(100%,440px);max-height:85dvh;overflow:auto;background:#17243a;border:3px solid #71809a;box-shadow:0 8px 0 #080d15;padding:14px;border-radius:5px}
+.dialog h2{font-size:15px;color:var(--gold);margin:0 0 10px}.dialog p{font-size:11px;line-height:1.7;color:var(--cream)}
+.dialog button{font-size:11px}.dialog input{width:100%;padding:10px;background:#0b1422;border:1px solid #60718b;color:var(--cream);border-radius:4px;margin:5px 0 9px}
+.dialog .full{width:100%;margin-top:8px;text-align:center}
+#history{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.daycell{font-size:9px;text-align:center;padding:7px 0;background:#0b1422;border:1px solid #33445d;border-radius:3px;color:#8090a7}
+.daycell.clear{background:#24533d;color:#c5ffd2;border-color:#4d9b70}.daycell.today{outline:2px solid var(--gold)}
+@media(min-width:600px){body{padding:16px 0}#app{min-height:calc(100dvh - 32px);border:1px solid #34445e;border-radius:9px;overflow:hidden}main{padding:16px}.card{padding:15px}}
+</style></head>
+<body><div id="app">
+<header><div><div class="logo">✦ 365 QUEST</div><div class="sub">BUILD YOUR HABITS · ONE DAY, ONE VICTORY</div></div><button id="save">保存</button></header>
+<div id="stats">
+ <div class="stat">到達ステージ<b id="stageStat">1 / 365</b></div><div class="stat">連続達成<b id="streakStat">0 日</b></div><div class="stat">討伐数<b id="killStat">0</b></div><div class="stat">称号<b id="titleStat">見習い</b></div>
+</div>
+<main>
+<section class="card"><div class="section-title"><span>YOUR ADVENTURE</span><span id="dateLabel"></span></div>
+<div id="heroarea"><canvas id="sprite" width="112" height="112"></canvas><div><div id="stageTitle">STAGE 001 — はじまりの草原</div><div class="muted" id="stageDesc">今日の習慣を達成して、目の前の敵を倒そう。</div><div class="progress"><i id="dayProgress"></i></div><div class="muted" id="progressText">0 / 0 項目達成</div></div></div>
+<div style="height:9px"></div><div id="battle"><canvas id="enemySprite" width="62" height="62"></canvas><div id="battleInfo"><span class="tag">TODAY'S ENEMY</span><div id="enemyName">草原のスライム</div><div id="enemyDesc">小さな敵。今日の習慣をすべて達成すると勝利！</div></div></div>
+</section>
+<section class="card"><div class="section-title"><span>DAILY QUESTS — 今日の習慣</span><button id="manage" style="padding:5px 8px;font-size:10px">項目を編集</button></div>
+<div class="muted" style="margin-bottom:8px">毎日やることをチェック。項目はいつでも追加・変更できます。</div><div id="tasklist"></div>
+<div class="addrow"><input id="newTask" maxlength="36" placeholder="例：英単語を20個覚える"><button id="addTask">追加</button></div>
+</section>
+<section class="card"><div class="section-title"><span>DAILY BATTLE</span><span id="battleState" class="muted">未討伐</span></div>
+<div id="notice">今日のクエストをすべてチェックすると、敵を倒して次のステージへ進めます。</div>
+<div class="progress"><i id="questProgress"></i></div>
+<div style="height:10px"></div><div id="actions"><button id="victory" disabled>全クエスト達成で討伐</button><button id="calendar">365日マップ</button><button id="resetToday">今日のチェックをリセット</button></div>
+</section>
+</main>
+<footer>セーブデータはこの端末・ブラウザ内に保存されます。毎日1ステージ進行します。</footer>
+</div>
+<div id="toast"></div><div id="modal"><div class="dialog" id="dialog"></div></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const enemyBases=['草原のスライム','迷い森のゴブリン','岩山のコボルト','月影のコウモリ','砂丘のサンドワーム','古城のスケルトン','沼地のウィッチ','氷原のフロストウルフ','火山のマグマゴーレム','深淵のナイト'];
+const regions=['はじまりの草原','木漏れ日の森','風鳴りの丘','月影の洞窟','琥珀の砂丘','忘却の古城','霧深き沼','白銀の雪原','紅蓮の火山','星喰らいの深淵'];
+const suffix=['','・改','・強化種','・上位種','・精鋭','・変異種','・守護者'];
+const enemyNames=Array.from({length:365},(_,i)=>{let n=i+1;return n<=10?enemyBases[n-1]:enemyBases[(n-1)%10]+suffix[Math.floor((n-1)/10)%suffix.length]+' '+['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ','Ⅶ'][Math.floor((n-1)/70)%7]});
+const regionFor=i=>regions[Math.min(9,Math.floor(i/37))];
+const defaultTasks=['勉強を30分する','課題を1つ進める','英単語を10個覚える'];
+let data={version:1,startDate:today(),stage:0,clearedDates:[],tasks:defaultTasks.map((name,i)=>({id:i+1,name})),checks:{},lastDate:today(),streak:0,totalKills:0};
+function load(){try{let x=JSON.parse(localStorage.getItem('365quest-save'));if(x&&x.version===1)data={...data,...x};}catch(e){}}
+function save(){localStorage.setItem('365quest-save',JSON.stringify(data));toast('冒険の記録を保存した！')}
+function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,1500)}
+function dayIndex(){let a=new Date(data.startDate+'T12:00:00'),b=new Date(today()+'T12:00:00');return Math.max(0,Math.floor((b-a)/86400000))}
+function currentStage(){return Math.min(364,data.stage)}
+function checks(){return data.checks[today()]||{}}
+function doneCount(){let c=checks();return data.tasks.filter(t=>c[t.id]).length}
+function allDone(){return data.tasks.length>0&&doneCount()===data.tasks.length}
+function isClearedToday(){return data.clearedDates.includes(today())}
+function drawSprite(canvas,enemy=false){
+ let x=canvas.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,canvas.width,canvas.height);
+ x.fillStyle=enemy?'#273a55':'#293d5b';x.fillRect(0,0,canvas.width,canvas.height);
+ if(!enemy){
+  x.fillStyle='#76513b';x.fillRect(42,19,29,9);x.fillRect(36,27,39,9);
+  x.fillStyle='#e7bd8c';x.fillRect(40,31,32,26);
+  x.fillStyle='#294e7d';x.fillRect(35,55,42,34);x.fillRect(29,62,10,23);x.fillRect(73,62,10,23);
+  x.fillStyle='#1b263a';x.fillRect(47,40,4,4);x.fillRect(62,40,4,4);
+  x.fillStyle='#c9d8e8';x.fillRect(39,89,13,8);x.fillRect(61,89,13,8);
+  x.fillStyle='#ffd76a';x.fillRect(84,26,4,46);x.fillRect(81,25,10,6);
+ }else{
+  let seed=currentStage(),colors=['#45d8bb','#b18be5','#a3a7b2','#72a8e8','#d8b36a','#9c8b80','#9b77b8','#d7e9fa','#f18b55','#d85d83'];
+  let col=colors[Math.floor(seed/37)%colors.length];
+  x.fillStyle=col;x.fillRect(14,25,34,24);x.fillRect(8,35,46,14);x.fillRect(18,49,26,5);
+  x.fillStyle='#162033';x.fillRect(19,34,5,7);x.fillRect(38,34,5,7);
+  x.fillStyle='#fff';x.fillRect(20,35,2,2);x.fillRect(39,35,2,2);
+  x.fillStyle='#263650';x.fillRect(3,53,56,3);
+ }
+}
+function render(){
+ let s=currentStage(),idx=dayIndex(),cleared=isClearedToday(),done=doneCount(),total=data.tasks.length;
+ $('dateLabel').textContent=today();$('stageStat').textContent=Math.min(365,data.stage+1)+' / 365';
+ $('streakStat').textContent=data.streak+' 日';$('killStat').textContent=data.totalKills;
+ $('titleStat').textContent=data.totalKills>=300?'伝説の習慣王':data.totalKills>=100?'星渡りの勇者':data.totalKills>=30?'熟練冒険者':data.totalKills>=7?'旅の冒険者':'見習い';
+ $('stageTitle').textContent='STAGE '+String(s+1).padStart(3,'0')+' — '+regionFor(s);
+ $('stageDesc').textContent=`365日の旅・第${s+1}日目。${regionFor(s)}を進もう。`;
+ $('progressText').textContent=`${done} / ${total} 項目達成`;
+ $('dayProgress').style.width=(total?done/total*100:0)+'%';$('questProgress').style.width=(total?done/total*100:0)+'%';
+ $('enemyName').textContent=enemyNames[s];$('enemyDesc').textContent=cleared?'討伐済み！明日、新たな敵が現れる。':`習慣をすべて達成すると討伐できる。敵の強さ：${'★'.repeat(1+Math.floor(s/73))}`;
+ $('battleState').textContent=cleared?'討伐完了！':'未討伐';
+ $('notice').textContent=cleared?'今日の敵を倒した！明日も続けて、次のステージへ。':total===0?'習慣項目を追加しよう。':allDone()?'全クエスト達成！下の「討伐」ボタンを押して今日の勝利を確定しよう。':`あと ${total-done} 項目。全部チェックして今日の敵を倒そう。`;
+ $('victory').disabled=!allDone()||cleared||data.stage>=365;$('victory').textContent=cleared?'本日の討伐完了':data.stage>=365?'365日達成！':'敵を討伐してステージクリア';
+ $('tasklist').innerHTML='';
+ data.tasks.forEach(t=>{let row=document.createElement('label');row.className='task'+(checks()[t.id]?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!checks()[t.id];cb.addEventListener('change',()=>{data.checks[today()]??={};data.checks[today()][t.id]=cb.checked;save();render()});let span=document.createElement('span');span.textContent=t.name;let del=document.createElement('button');del.className='remove';del.textContent='削除';del.onclick=e=>{e.preventDefault();data.tasks=data.tasks.filter(q=>q.id!==t.id);save();render()};row.append(cb,span,del);$('tasklist').append(row)});
+ drawSprite($('sprite'),false);drawSprite($('enemySprite'),true);
+}
+function addTask(){let v=$('newTask').value.trim();if(!v)return toast('習慣の名前を入力してね');if(data.tasks.some(t=>t.name===v))return toast('同じ項目があるよ');data.tasks.push({id:Date.now(),name:v});$('newTask').value='';save();render()}
+function victory(){
+ if(!allDone()||isClearedToday())return;
+ data.clearedDates.push(today());data.totalKills++;data.stage=Math.min(365,data.stage+1);
+ let yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);let y=yesterday.getFullYear()+'-'+String(yesterday.getMonth()+1).padStart(2,'0')+'-'+String(yesterday.getDate()).padStart(2,'0');
+ data.streak=data.clearedDates.includes(y)?data.streak+1:1;
+ save();render();showModal('VICTORY! — 敵を討伐！',`<p>STAGE ${String(data.stage).padStart(3,'0')} CLEAR！</p><p>${enemyNames[Math.min(364,data.stage-1)]}を倒した！<br>今日の習慣をすべて達成した証だ。</p><p>討伐数：${data.totalKills}体<br>連続達成：${data.streak}日</p>`,[{label:'冒険を続ける',fn:closeModal}]);
+}
+function showModal(title,body,buttons=[]){$('dialog').innerHTML=`<h2>${title}</h2>${body}`;buttons.forEach(b=>{let btn=document.createElement('button');btn.className='full';btn.textContent=b.label;btn.onclick=b.fn;$('dialog').append(btn)});let close=document.createElement('button');close.className='full';close.textContent='閉じる';close.onclick=closeModal;$('dialog').append(close);$('modal').style.display='flex'}
+function closeModal(){$('modal').style.display='none'}
+function calendar(){
+ let html='<p>緑色は討伐済みの日。365日分の冒険の記録だ。</p><div id="history">';
+ for(let i=0;i<365;i++){let dt=new Date(data.startDate+'T12:00:00');dt.setDate(dt.getDate()+i);let key=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');html+=`<div class="daycell ${data.clearedDates.includes(key)?'clear':''} ${key===today()?'today':''}">${i+1}</div>`}
+ html+='</div>';showModal('365 DAY MAP',html);
+}
+function resetToday(){if(!confirm('今日のチェックをすべて外しますか？'))return;delete data.checks[today()];save();render()}
+$('addTask').onclick=addTask;$('newTask').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});
+$('victory').onclick=victory;$('save').onclick=save;$('calendar').onclick=calendar;$('resetToday').onclick=resetToday;
+$('manage').onclick=()=>showModal('習慣項目の編集','<p>この画面の「追加」から新しい習慣を登録できます。チェックは毎日0時に新しい日付へ切り替わり、習慣項目はそのまま残ります。</p>');
+load();render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script></body></html>
